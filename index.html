@@ -131,6 +131,10 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         Торговый план
       </button>
+      <button data-tab="setups" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        Сетапы
+      </button>
       <button data-tab="backtest" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         Бектест (Replay)
@@ -255,6 +259,8 @@
             <option value="Profit">Profit</option>
             <option value="Loss">Loss</option>
             <option value="BE">BE (Безубыток)</option>
+            <option value="Missed">Пропущенная</option>
+            <option value="Paper">Бумажная</option>
           </select>
           <select id="filterSession" class="input-field rounded-xl px-3 py-2 text-sm">
             <option value="all">Все сессии</option>
@@ -309,6 +315,24 @@
         <div id="plansGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
         <div id="emptyPlansState" class="hidden panel rounded-2xl py-12 text-center text-sm" style="color: var(--text-muted)">
           Торговых планов пока нет. Нажмите «Новый план», чтобы создать свой первый чек-лист.
+        </div>
+      </section>
+
+      <!-- ==================== ВКЛАДКА 2.6: СЕТАПЫ ==================== -->
+      <section id="tab-setups" class="tab-content hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-lg">Библиотека сетапов</h2>
+            <p class="text-xs" style="color: var(--text-muted)">Создавайте свои сетапы с правилами входа, пунктами проверки и примерами на скриншотах</p>
+          </div>
+          <button id="addSetupBtn" class="px-4 py-2 rounded-xl bg-[#2962ff] hover:bg-blue-600 text-white text-sm font-semibold transition flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+            <span>Новый сетап</span>
+          </button>
+        </div>
+        <div id="setupsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        <div id="emptySetupsState" class="hidden panel rounded-2xl py-12 text-center text-sm" style="color: var(--text-muted)">
+          Сетапов пока нет. Нажмите «Новый сетап», чтобы добавить свою первую формацию с правилами и фото.
         </div>
       </section>
 
@@ -618,6 +642,8 @@
               <option value="Profit">Profit</option>
               <option value="Loss">Loss</option>
               <option value="BE">BE</option>
+              <option value="Missed">Пропущенная</option>
+              <option value="Paper">Бумажная</option>
             </select>
           </div>
           <div>
@@ -737,6 +763,55 @@
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" id="cancelPlanModal" class="px-4 py-2 rounded-xl card text-sm font-medium">Отмена</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-[#2962ff] hover:bg-blue-600 text-white text-sm font-semibold">Сохранить план</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ СЕТАПА ==================== -->
+  <div id="setupModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="panel rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border-color)">
+        <h3 id="setupModalTitle" class="font-bold text-lg">Новый сетап</h3>
+        <button id="closeSetupModal" class="p-1.5 rounded-lg card hover:opacity-80">✕</button>
+      </div>
+      <form id="setupForm" class="space-y-3.5">
+        <input type="hidden" id="setupIdInput" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs block mb-1" style="color: var(--text-muted)">Название сетапа *</label>
+            <input id="sName" type="text" required placeholder="Например: BOS + FVG" class="input-field w-full rounded-xl px-3 py-2 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="text-xs block mb-1" style="color: var(--text-muted)">Рабочий таймфрейм</label>
+            <input id="sTimeframe" type="text" placeholder="Например: H1 → M15" class="input-field w-full rounded-xl px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs block mb-1" style="color: var(--text-muted)">Правила и описание сетапа</label>
+          <textarea id="sRules" rows="3" placeholder="Опишите логику формации, где ставится стоп и тейк..." class="input-field w-full rounded-xl px-3 py-2 text-sm"></textarea>
+        </div>
+        <div>
+          <label class="text-xs block mb-1" style="color: var(--text-muted)">Пункты проверки (каждый пункт с новой строки)</label>
+          <textarea id="sPoints" rows="4" placeholder="Снята ликвидность&#10;Есть слом структуры&#10;Цена вернулась в зону FVG&#10;RR не ниже 1:2" class="input-field w-full rounded-xl px-3 py-2 text-sm"></textarea>
+        </div>
+        <div class="card rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold text-xs uppercase tracking-wider text-purple-400">Примеры / скриншоты сетапа</span>
+            <label class="px-2.5 py-1 rounded-lg bg-[#2962ff]/15 text-[#2962ff] hover:bg-[#2962ff]/25 text-xs font-medium cursor-pointer transition">
+              📎 Загрузить фото
+              <input id="sImageFileInput" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+          </div>
+          <div class="flex gap-2">
+            <input id="sImageUrlInput" type="url" placeholder="Вставьте ссылку на картинку..." class="flex-1 input-field rounded-lg px-2.5 py-1.5 text-xs" />
+            <button type="button" id="sAddImageUrlBtn" class="px-3 py-1.5 rounded-lg bg-[#2962ff] text-white text-xs font-medium hover:bg-blue-600 transition">Добавить</button>
+          </div>
+          <div id="sImagesPreview" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1"></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelSetupModal" class="px-4 py-2 rounded-xl card text-sm font-medium">Отмена</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#2962ff] hover:bg-blue-600 text-white text-sm font-semibold">Сохранить сетап</button>
         </div>
       </form>
     </div>
@@ -910,6 +985,24 @@
             rules: 'Отмечаем диапазон премаркета, входим на импульсном пробое с закреплением тела свечи на M15.',
             riskRules: 'Фиксированный риск 1%, не более 2 сделок за сессию.',
             checklist: ['Чёткий уровень премаркета', 'Закрытие свечи за уровнем', 'Повышенный объём', 'Нет важных новостей']
+          }
+        ],
+        setups: [
+          {
+            id: 'setup_bos_fvg',
+            name: 'BOS + FVG',
+            timeframe: 'H1 → M15',
+            rules: 'После снятия ключевой ликвидности ждём импульсный слом структуры (BOS) и входим лимитным ордером от неэффективности (FVG).',
+            points: ['Снята ликвидность с прошлого хая/лоя', 'Чёткий слом структуры (BOS)', 'Оставлен чистый FVG', 'Стоп за экстремум, цель 1:2.5+'],
+            images: ['https://placehold.co/640x360/131722/089981?text=BOS+%2B+FVG+Example']
+          },
+          {
+            id: 'setup_sweep',
+            name: 'Liquidity Sweep',
+            timeframe: 'H4 → M15',
+            rules: 'Ложный пробой границы азиатской сессии или дневного уровня с быстрым возвратом тела свечи обратно в диапазон.',
+            points: ['Пробой уровня только тенью свечи', 'Закрытие тела обратно в диапазоне', 'Совпадение со старшим трендом'],
+            images: ['https://placehold.co/640x360/131722/2962ff?text=Liquidity+Sweep+Example']
           }
         ],
         accounts: [
@@ -1121,6 +1214,7 @@
         }
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed.plans)) parsed.plans = getDemoData().plans;
+        if (!Array.isArray(parsed.setups)) parsed.setups = getDemoData().setups;
         return parsed;
       } catch (e) {
         return getDemoData();
@@ -1143,9 +1237,11 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       populateAccountSelects();
       populatePlanSelect();
+      populateSetupSuggestions();
       applyTheme();
       renderTradesTable();
       renderPlans();
+      renderSetups();
       renderAccounts();
     };
 
@@ -1194,6 +1290,7 @@
       dashboard: 'Дашборд и Аналитика',
       journal: 'Журнал сделок',
       plans: 'Торговые планы',
+      setups: 'Библиотека сетапов',
       backtest: 'Бектест (Bar Replay)',
       accounts: 'Счета и Пропы',
       export: 'Экспорт / Импорт данных'
@@ -1216,6 +1313,7 @@
       if (tabId === 'dashboard') renderDashboard();
       if (tabId === 'journal') renderTradesTable();
       if (tabId === 'plans') renderPlans();
+      if (tabId === 'setups') renderSetups();
       if (tabId === 'accounts') renderAccounts();
       if (tabId === 'backtest') {
         resizeReplayCanvas();
@@ -1363,7 +1461,8 @@
     // 4. ДАШБОРД И АНАЛИТИКА
     // =========================================================================
     function renderDashboard() {
-      const trades = getFilteredTradesByAccount().sort((a, b) => new Date(a.date) - new Date(b.date));
+      const allAccountTrades = getFilteredTradesByAccount().sort((a, b) => new Date(a.date) - new Date(b.date));
+      const trades = allAccountTrades.filter(t => t.result !== 'Missed' && t.result !== 'Paper');
       const initialBalance = getInitialBalanceForFilter();
 
       const totalTrades = trades.length;
@@ -1574,18 +1673,30 @@
       if (state.plans.some(p => p.id === prev)) sel.value = prev;
     }
 
+    function populateSetupSuggestions() {
+      const dl = document.getElementById('setupSuggestions');
+      if (!dl) return;
+      const names = (state.setups || []).map(s => s.name).filter(Boolean);
+      const defaults = ['BOS + FVG', 'Liquidity Sweep', 'OB', 'Breakout'];
+      const unique = [...new Set([...names, ...defaults])];
+      dl.innerHTML = unique.map(n => `<option value="${n}"></option>`).join('');
+    }
+
     function renderPlanChecklistInModal(planId, savedStates = []) {
       const box = document.getElementById('fPlanDetailsBox');
+      const badge = document.getElementById('fPlanComplianceBadge');
       const summary = document.getElementById('fPlanSummary');
       const list = document.getElementById('fPlanChecklistContainer');
-      const badge = document.getElementById('fPlanComplianceBadge');
-
       const plan = (state.plans || []).find(p => p.id === planId);
+
       if (!plan) {
         box.classList.add('hidden');
         badge.classList.add('hidden');
+        summary.innerHTML = '';
+        list.innerHTML = '';
         return;
       }
+
       box.classList.remove('hidden');
       badge.classList.remove('hidden');
 
@@ -1672,7 +1783,12 @@
           ? 'bg-emerald-500/15 text-[#089981]'
           : t.result === 'Loss'
             ? 'bg-rose-500/15 text-[#f23645]'
-            : 'bg-amber-500/15 text-amber-400';
+            : t.result === 'Missed'
+              ? 'bg-slate-500/20 text-slate-300'
+              : t.result === 'Paper'
+                ? 'bg-purple-500/20 text-purple-300'
+                : 'bg-amber-500/15 text-amber-400';
+        const resLabel = t.result === 'Missed' ? 'Пропущенная' : t.result === 'Paper' ? 'Бумажная' : t.result;
         const shotsCount = Array.isArray(t.timeframeNotes)
           ? t.timeframeNotes.filter(r => r && r.img).length
           : 0;
@@ -1701,8 +1817,8 @@
             <td class="py-3 px-3">${planBadge}</td>
             <td class="py-3 px-3 text-xs">${t.session}</td>
             <td class="py-3 px-3 text-xs font-mono">${t.risk}% / ${t.rr}R</td>
-            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-xs font-semibold ${resBadge}">${t.result}</span></td>
-            <td class="py-3 px-3 text-right font-mono font-semibold ${Number(t.pnlDollar) >= 0 ? 'text-[#089981]' : 'text-[#f23645]'}">
+            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-xs font-semibold ${resBadge}">${resLabel}</span></td>
+            <td class="py-3 px-3 text-right font-mono font-semibold ${t.result === 'Missed' || t.result === 'Paper' ? 'text-gray-400' : Number(t.pnlDollar) >= 0 ? 'text-[#089981]' : 'text-[#f23645]'}">
               <div>${Number(t.pnlDollar) >= 0 ? '+' : ''}$${Number(t.pnlDollar).toFixed(2)}</div>
               <div class="text-[11px]">${Number(t.pnlR) >= 0 ? '+' : ''}${Number(t.pnlR).toFixed(2)}R</div>
             </td>
@@ -2011,6 +2127,156 @@
       renderPlans();
       populatePlanSelect();
       renderTradesTable();
+    });
+
+    // =========================================================================
+    // 5.6 БИБЛИОТЕКА СЕТАПОВ (CRUD)
+    // =========================================================================
+    let tempSetupImages = [];
+
+    function renderSetupImagesPreview() {
+      const box = document.getElementById('sImagesPreview');
+      if (!box) return;
+      if (!tempSetupImages.length) {
+        box.innerHTML = `<div class="col-span-full text-[11px] italic" style="color: var(--text-muted)">Фото-примеры пока не добавлены.</div>`;
+        return;
+      }
+      box.innerHTML = tempSetupImages.map((src, idx) => `
+        <div class="relative rounded-lg overflow-hidden border" style="border-color: var(--border-color)">
+          <img src="${src}" alt="Пример сетапа" onclick="openLightbox('${src.replace(/'/g, "\\'")}')" class="w-full h-24 object-cover cursor-zoom-in" />
+          <button type="button" onclick="removeSetupImage(${idx})" class="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px] hover:bg-[#f23645] transition">✕</button>
+        </div>
+      `).join('');
+    }
+
+    window.removeSetupImage = function(idx) {
+      tempSetupImages.splice(idx, 1);
+      renderSetupImagesPreview();
+    };
+
+    document.getElementById('sAddImageUrlBtn').addEventListener('click', () => {
+      const inp = document.getElementById('sImageUrlInput');
+      const url = inp.value.trim();
+      if (!url) return;
+      tempSetupImages.push(url);
+      inp.value = '';
+      renderSetupImagesPreview();
+    });
+
+    document.getElementById('sImageFileInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          tempSetupImages.push(ev.target.result);
+          renderSetupImagesPreview();
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = '';
+    });
+
+    function renderSetups() {
+      const grid = document.getElementById('setupsGrid');
+      const empty = document.getElementById('emptySetupsState');
+      const setups = state.setups || [];
+      if (!setups.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      grid.innerHTML = setups.map(s => `
+        <div class="panel rounded-2xl p-5 flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-base leading-snug">${s.name}</h3>
+              ${s.timeframe ? `<span class="inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-400 font-medium">${s.timeframe}</span>` : ''}
+            </div>
+            <div class="flex gap-1">
+              <button onclick="editSetup('${s.id}')" class="text-xs px-2 py-1 rounded-lg card text-[#2962ff] hover:opacity-80">Изм.</button>
+              <button onclick="deleteSetup('${s.id}')" class="text-xs px-2 py-1 rounded-lg card text-[#f23645] hover:opacity-80">✕</button>
+            </div>
+          </div>
+          ${s.rules ? `<p class="text-xs leading-relaxed pt-2 border-t" style="border-color: var(--border-color)">${s.rules}</p>` : ''}
+          ${(s.points || []).length ? `
+            <div class="card rounded-xl p-3 space-y-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted)">Пункты (${s.points.length})</div>
+              <ul class="space-y-1 text-xs">
+                ${s.points.map(pt => `<li class="flex items-start gap-1.5"><span class="text-[#089981]">✓</span><span>${pt}</span></li>`).join('')}
+              </ul>
+            </div>
+          ` : ''}
+          ${(s.images || []).length ? `
+            <div class="grid grid-cols-2 gap-2 pt-1 mt-auto">
+              ${s.images.map(img => `<img src="${img}" alt="${s.name}" onclick="openLightbox('${img.replace(/'/g, "\\'")}')" class="w-full h-24 object-cover rounded-lg border cursor-zoom-in" style="border-color: var(--border-color)" />`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    const setupModal = document.getElementById('setupModal');
+    function openSetupModal(setup = null) {
+      document.getElementById('setupForm').reset();
+      if (setup) {
+        document.getElementById('setupModalTitle').textContent = 'Редактировать сетап';
+        document.getElementById('setupIdInput').value = setup.id;
+        document.getElementById('sName').value = setup.name;
+        document.getElementById('sTimeframe').value = setup.timeframe || '';
+        document.getElementById('sRules').value = setup.rules || '';
+        document.getElementById('sPoints').value = (setup.points || []).join('\n');
+        tempSetupImages = [...(setup.images || [])];
+      } else {
+        document.getElementById('setupModalTitle').textContent = 'Новый сетап';
+        document.getElementById('setupIdInput').value = '';
+        tempSetupImages = [];
+      }
+      renderSetupImagesPreview();
+      setupModal.classList.remove('hidden');
+      setupModal.classList.add('flex');
+    }
+    const closeSetupModal = () => { setupModal.classList.add('hidden'); setupModal.classList.remove('flex'); };
+    document.getElementById('addSetupBtn').addEventListener('click', () => openSetupModal());
+    document.getElementById('closeSetupModal').addEventListener('click', closeSetupModal);
+    document.getElementById('cancelSetupModal').addEventListener('click', closeSetupModal);
+
+    window.editSetup = function(id) {
+      const s = (state.setups || []).find(x => x.id === id);
+      if (s) openSetupModal(s);
+    };
+    window.deleteSetup = function(id) {
+      state.setups = (state.setups || []).filter(s => s.id !== id);
+      saveState();
+      renderSetups();
+      populateSetupSuggestions();
+      showToast('Сетап удалён', 'info');
+    };
+
+    document.getElementById('setupForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!Array.isArray(state.setups)) state.setups = [];
+      const id = document.getElementById('setupIdInput').value;
+      const obj = {
+        id: id || 'setup_' + Date.now(),
+        name: document.getElementById('sName').value.trim(),
+        timeframe: document.getElementById('sTimeframe').value.trim(),
+        rules: document.getElementById('sRules').value.trim(),
+        points: document.getElementById('sPoints').value.split('\n').map(s => s.trim()).filter(Boolean),
+        images: [...tempSetupImages]
+      };
+      if (id) {
+        const idx = state.setups.findIndex(s => s.id === id);
+        if (idx !== -1) state.setups[idx] = obj;
+        showToast('Сетап обновлён', 'success');
+      } else {
+        state.setups.push(obj);
+        showToast('Сетап создан', 'success');
+      }
+      saveState();
+      closeSetupModal();
+      renderSetups();
+      populateSetupSuggestions();
     });
 
     // =========================================================================
@@ -2445,6 +2711,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       populateAccountSelects();
       populatePlanSelect();
+      populateSetupSuggestions();
       applyTheme();
       switchTab('dashboard');
       initBacktestMarket();
